@@ -19,7 +19,7 @@
 # .venv is used when it is there: python3 -m venv .venv && .venv/bin/pip
 # install py65); for the editor tsc, bun and node; VICE for `make play`.
 
-VERSION = 1.0
+VERSION = 1.1
 export VERSION
 
 ACME    ?= acme

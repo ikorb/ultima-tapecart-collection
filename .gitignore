@@ -2,11 +2,10 @@
 !.gitignore
 !.gitmodules
 *~
-disks/*.d64
+disks/*
+!disks/README.md
 build/
 .venv
-disks/*.g64
-disks/*.zip
 tests/data/
 editor/src/games/u6names.ts
 editor/src/games/u6original.ts

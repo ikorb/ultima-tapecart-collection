@@ -151,7 +151,10 @@ keys are lost at random, and a lost Y leaves no player. C is sent until "POINTS"
 screen, Y until the record's write (`u2_blk_write`). Idle turns pass meanwhile: left in
 warp, the player starves. The idle passes also scroll a command's text off the four text
 rows before a script can read it, so see what a command did by a breakpoint or in RAM.
-`u2_clamp_check.py` is built on it.
+`u2_clamp_check.py` and `u2_fix_check.py` are built on it. A command that asks for a
+direction (Attack, Transact) waits at most about 1.5 s for it (`$6914`): in warp that is
+over before a key sent after a pause, so `u2_fix_check.py` stops at `$6914` and puts the
+direction into `$38` there.
 
 `menu_check.with_autokey(n)` builds a menu that picks list place n at once, which is the
 game's key (Akalabeth 0, U2 2) -- not the descriptor index.
@@ -312,7 +315,7 @@ saved, where the launcher offers no J, it presses L and pokes the same at `$C00C
 | `u1_dungeon_check.py` | U1's dungeon levels as `DN` builds them against the map renderer's |
 | `u1_view_check.py` | U1's outdoor view drawn only where it changed: each checked draw's bitmap against the map |
 | `u1_step_bench.py`, `u2_step_bench.py`, `u3_step_bench.py`, `u5_step_bench.py` | a step's cycles, with the profiler; U1's and U2's also a held key's pace |
-| `u1_powers_check.py`, `u2_powers_check.py`, `u2_clamp_check.py`, `u3_avoid_check.py`, `u3_map_check.py`, `u4_combat_check.py` | the options and cheats in play |
+| `u1_powers_check.py`, `u2_powers_check.py`, `u2_clamp_check.py`, `u2_fix_check.py`, `u2_planets_check.py`, `u3_avoid_check.py`, `u3_map_check.py`, `u4_combat_check.py` | the options, cheats and fixes in play |
 | `u6ef_compact_check.py`, `u6ef_xfer_check.py` | the EasyFlash build's compaction, export and import |
 | `u5ef_check.py` | Ultima V from the EasyFlash's 5: its music, play, saves, no store into the cart's I/O |
 | `u5_efoff_check.py` | the tapecart's Ultima V with an EasyFlash plugged in: not taken for an Action Replay |

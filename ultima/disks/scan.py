@@ -26,7 +26,7 @@ import sys
 from ultima.disks.d64 import D64, TOTAL_SECTORS, DATA_LENGTH     # noqa: E402
 from ultima.disks.keys import DISKS as KEY_LABELS, GAMES as KEY_GAMES, game_of   # noqa: E402
 
-from ultima.disks import images, world                                # noqa: E402
+from ultima.disks import images, world, pc                            # noqa: E402
 import zipfile                                      # noqa: E402
 from pathlib import Path
 
@@ -211,7 +211,7 @@ def diagnose(disk, entry, res, images):
     return out
 
 
-def report(manifest, images, skipped, resolution):
+def report(manifest, images, skipped, resolution, pc_found=None):
     games = collections.defaultdict(list)
     for disk in manifest["disks"]:
         games[game_of(disk)].append(disk)
@@ -234,6 +234,9 @@ def report(manifest, images, skipped, resolution):
                 print(f"   {label}: missing {len(r['missing'])} units")
                 for line in diagnose(d, manifest["disks"][d], r, images):
                     print(f"      {line}")
+        if g == "2" and pc_found is not None:       # optional (ultima/disks/pc.py)
+            for line in pc.report(pc_found):
+                print(line)
     print(f"\n{ok_games} of {len(games)} games complete, from {len(images)} images"
           + (f"; {len(skipped)} not read ({', '.join(os.path.basename(x) for x in skipped[:3])}"
              f"{' ...' if len(skipped) > 3 else ''}: not a .d64, .g64 or zip of them)" if skipped else ""))
@@ -386,8 +389,10 @@ def main():
     manifest = json.loads(Path(a.manifest).read_text())
     images, skipped = gather(a.paths)
     resolution = resolve(manifest, images)
-    complete = report(manifest, images, skipped, resolution)
+    pc_found = pc.gather(a.paths)
+    complete = report(manifest, images, skipped, resolution, pc_found)
     if a.write:
+        pc.write(a.write, pc_found)
         write_stand_ins(a.write, assemble(manifest, resolution), complete)
     return 0 if complete else 1
 

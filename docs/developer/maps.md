@@ -92,7 +92,10 @@ place), each named by what it is, with `maps.txt`.
   goes to the level before, in a tower the other way. Monsters (the low 3 bits) and traps
   (rolled per step) are run time.
 - Several files are byte for byte the same map (Player `MAP 15/25/35/45`; galactic
-  `MAP 85` is `MAP 82`).
+  `MAP 85` is `MAP 82` on side A).
+- With the PC version's files (`ultima/disks/pc.py`) the Galactic disk is drawn as the
+  cart has it (`ultima/games/u2/build.py` `side_a()`): the repaired maps, Pluto's
+  dungeon, Tommersville (`MAP 81`). `make dialogue` reads it the same way.
 - U2's view is character mode: tile t is `SHAPES`' characters 4t-4t+3 (left column t*32,
   right t*32+16), hires, one colour a tile (`SUBS` `$4AC9`) on light green; map byte =
   tile x 4; `MON`: x `+$00`, y `+$20`, tile `+$60`.

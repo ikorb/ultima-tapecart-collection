@@ -24,6 +24,15 @@
 ;;; +200, +100 or nothing by how high they are, and nothing from 9900 on.
 ;;; The rest are subtractions, which the game checks.
 ;;;
+;;; The shops' prices wrap the same way.  Every shop's price ($65C1, from
+;;; $5D5A food, $5ECB, $5FFE, $6345, $6455, $64EE) starts from the
+;;; intelligence plus the charisma, LDA $8E1A / ADC $8E18, added as one
+;;; byte although both are BCD, and takes the bit length of the sum: the
+;;; shorter, the more doublings of the price.  Two attributes of 80 add up
+;;; to $100, kept as 0, and the price shoots up.  Found by Aleksi Eeben
+;;; ("Ultima II Grand"), who caps the sum at 255; so does cl_prc with the
+;;; option on.
+;;;
 ;;; Each add's last STA is hooked at build time (build.py CLAMP_HOOKS, a JSR
 ;;; in its place; the attribute's run of four ADCs a JMP); with cl_on ($80,
 ;;; the launch's poke) a carry out stores the top value instead.  The flags
@@ -91,6 +100,15 @@ cl_fod: bcc +                   ; food, whole rations (the hundredths stay)
         sta $8e1e
 +       sta $8e1d
         rts
+
+;;; a price: $65D5 ADC $8E18, the intelligence in A and the carry as the
+;;; caller left it; the flags after are dead (LDY, INY, LSR)
+cl_prc: adc $8e18
+        bcc +
+        bit cl_on
+        bpl +
+        lda #$ff
++       rts
 
 ;;; ALAKAZAM!: $7F6C LDA $8E15,X / ADC $28 x 4 / STA $8E15,X,
 ;;; carry clear and decimal mode on; a carry out of one ADC is added into

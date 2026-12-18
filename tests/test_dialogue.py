@@ -31,7 +31,8 @@ class TestDialogue(unittest.TestCase):
     def test_u2(self):
         run("ultima.dialogue.u2talk", "--out", os.path.join(OUT, "u2"))
         text = read("u2", "u2-dialogue.txt")
-        self.assertEqual(text.count("(MAP / MON / TLK"), 16)
+        from ultima.disks import pc             # Tommersville: the PC's files
+        self.assertEqual(text.count("(MAP / MON / TLK"), 16 + bool(pc.load()))
         self.assertIn("FATHER ANTOS CHANTS:", text)
 
     def test_u3(self):

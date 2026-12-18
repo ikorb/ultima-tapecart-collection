@@ -128,6 +128,8 @@ def main():
     ap.add_argument("--out", default=os.path.join(paths.BUILD, "dialogue", "u2"))
     a = ap.parse_args()
     disks = {name: D64(paths.disk(name)) for name in (GALACTIC, PLAYER)}
+    from ultima.games.u2 import build as u2build
+    disks[GALACTIC] = u2build.side_a()            # with the PC's planet files, as the cart
     ult = Ultima(disks[GALACTIC].file("ULTIMA")[0])
     ult.check()
     king = [ult.inline(0x83A6) + "<the player's name>", ult.inline(0x83BE).strip("\n"),
@@ -198,7 +200,7 @@ def main():
                 out.append(f"{len(where)} x {who}: {says}  at " + " ".join(f"[{x},{y}]" for x, y in where))
             out.append("")
             count += 1
-    assert count == 16, count
+    assert count == 16 + ("TLK 81" in names), count     # Tommersville: the PC's files
     os.makedirs(a.out, exist_ok=True)
     path = os.path.join(a.out, "u2-dialogue.txt")
     with open(path, "w") as fh:

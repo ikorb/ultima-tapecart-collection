@@ -20,6 +20,7 @@ except ImportError:
 
 from ultima.disks.d64 import D64
 from ultima.launcher import patches
+from ultima.flash import zx
 from ultima import paths
 
 BUILD = paths.BUILD
@@ -185,24 +186,35 @@ class TestU2Options(OptionsCase):
 
     def test_intro_goes_to_ultima_through_the_options(self):
         """INTRO's JMP $5000 is repointed at u2_go, which applies the
-        options and then does the JMP $5000."""
+        options, calls the colours' pal_go (u2pal.s, in SUBS) and then does
+        the JMP $5000."""
         intro = self.p["intro"]
-        self.assertIn(intro, [b for _o, b in self.p["blobs"]], "not what is in flash")
+        desc = self.p["desc"]                   # the segment loaded at $C000
+        seg = [desc[o:o + 7] for o in range(3, 3 + 7 * desc[2], 7) if desc[o + 4:o + 6] == b"\x00\xc0"]
+        self.assertEqual(len(seg), 1)
+        at = seg[0][0] << 8 | seg[0][1] << 16
+        blob = dict(self.p["blobs"])[at]
+        self.assertEqual(zx.unsized(blob) if seg[0][6] & zx.SEG_COMP else blob, intro,
+                         "not what is in flash")
         go = self.sym["u2_go"]
         self.assertEqual(intro[self.mod.INTRO_GO - 0xC000:][:3], bytes([0x4C, go & 0xFF, go >> 8]))
         sim = Sim(self.blob, 0xB100, self.sym)
-        self.assertEqual(bytes(sim.mem[go:go + 6]),
+        pal = self.mod.PAL_ADDR
+        self.assertEqual(bytes(sim.mem[go:go + 9]),
                          bytes([0x20, self.sym["pt_apply"] & 0xFF, self.sym["pt_apply"] >> 8,
-                                0x4C, 0x00, 0x50]))
+                                0x20, pal & 0xFF, pal >> 8, 0x4C, 0x00, 0x50]))
 
     def test_the_options_byte_is_what_the_page_pokes(self):
         self.assertEqual(self.p["options"]["addr"], self.sym["pt_opts"])
         self.assertEqual(self.p["options"]["caps"],
-                         patches.FOOD | patches.PASS | patches.TORCH | patches.POWERS | patches.CLAMP)
-        # F7 and B, and counts that stop at 99, are pokes of the driver's
-        # flags, not the byte's bits
+                         patches.FOOD | patches.PASS | patches.TORCH | patches.POWERS | patches.CLAMP |
+                         patches.TILES)
+        # F7 and B, counts that stop at 99, and the Apple II colours are pokes
+        # of flags (the driver's, u2pal.s' in SUBS), not the byte's bits
+        pal_on = self.mod.symbols(os.path.join(BUILD, "u2pal.sym"))["pal_on"]
         self.assertEqual(self.p["options"]["pokes"], {patches.POWERS: [(self.sym["pw_on"], 0x80)],
-                                                      patches.CLAMP: [(self.sym["cl_on"], 0x80)]})
+                                                      patches.CLAMP: [(self.sym["cl_on"], 0x80)],
+                                                      patches.TILES: [(pal_on, 0x80)]})
 
 
 @unittest.skipIf(Sim is None, "py65 is not installed (use the repository's .venv)")

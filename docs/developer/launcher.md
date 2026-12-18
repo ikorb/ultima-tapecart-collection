@@ -103,6 +103,23 @@ through PLOT (`o_value`; each pair of values has the same length).
 E (Export) is offered only with a saved game. The disks asked for are named as the games
 name them: U2's "Player", U3's "Scenario".
 
+### Ultima II's C
+
+U4's graphics bit (`CAP_TILES`) is Ultima II's colours too, with its own key (`ot_key`:
+C on Ultima II's page, G on the others): the page's words table (`ow_u2`) names the
+line "Colours:", and `o_value` prints "C64" / "Apple II" for it at column 13 on Ultima
+II's page (U4's "Graphics:" is a letter longer; the values padded alike: a toggle
+rewrites the value only). The launch pokes
+`pal_on` (`ultima/games/u2/u2pal.s`); `test_page.py` `test_ultima_ii_colours_are_a_poke`.
+
+### Ultima II's maps line
+
+Under the saved game (or "No saved game"), Ultima II's page says which planets the cart
+was built with: "Maps: PC-enhanced" when the build had the PC version's files
+(`ultima/disks/pc.py`), else "Maps: Original C64". `U2_PC` (0 or 1) is one of the
+constants U2's `parts()` hands the page (`page`), and `page.s` picks the text at assembly
+time; `test_page.py` `test_u2_says_which_maps`.
+
 ### Ultima VI's REU line
 
 Below the saved game on U6's page, after a blank line, in grey, one of: `REU: 512 KB, for loads and saves`;

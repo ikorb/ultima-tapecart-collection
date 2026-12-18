@@ -25,12 +25,22 @@ wherever it finds it intact.
 |---|---|
 | Akalabeth | Genesis Project's release of the C64 conversion ("Akalabeth - World of Doom +4", 2016; the disk is named "accept no limits"): its main file and `LIB` |
 | Ultima I | the one disk |
-| Ultima II | side A and side B (side A in the Origin / Ultima Trilogy edition; Sierra's 1984 side A is a different program and is refused) |
+| Ultima II | side A and side B (side A in the Origin / Ultima Trilogy edition; Sierra's 1984 side A is a different program and is refused); optional: the PC version's files (below) |
 | Ultima III | side A (program) and side B (Scenario; the Trilogy's "PLAYER MASTER" or the 1984 "ULTIMA III-SCEN.", played or not) |
 | Ultima III Gold | the one disk of the fan version, for the features the cart takes from it (played or not) |
 | Ultima IV | disks A (program), B (towne), C (Britannia), D (underworld) |
 | Ultima V | 1A, 1B, 2A, 2B, 3A, 3B, 4A, 4B |
 | Ultima VI | 1A (surface), 1B (dungeon), 2A, 2B, 3A (populace A-C), 3B (game) |
+
+## Ultima II for the PC (optional)
+
+The C64's Ultima II came with damaged planet maps and without Tommersville. The PC
+version has them intact, and the build takes 15 of its files when they are here: copy
+the game's directory from Steam's or GOG's release (or a zip of it) into this directory.
+The files are found by content, under any names. The Ultima Collection CD's copy lacks
+four of them (it keeps only one file of each name its two original disks shared), so
+it is not enough on its own. Without them the cart has Ultima II's planets as the C64
+has them; `make disks` says which. What changes: `docs/changes/u2.md`.
 
 ## Played disks
 
