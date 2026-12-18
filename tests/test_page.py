@@ -214,14 +214,15 @@ class TestPage(unittest.TestCase):
         line, on the last screen drawn ("No saved game" when none)."""
         last = text.split("<CLR>")[-1]
         body = last.split("\n\n")[1]
-        return [line.strip() for line in body.split("\n") if line.strip()]
+        return [line.strip() for line in body.split("\n")
+                if line.strip() and not line.strip().startswith("Maps:")]    # (U2's, below)
 
     def option(self, label):
         """An option's value as the screen shows it now (toggles rewrite
         it in place), at column 31 -- or 14 for G's."""
         for line in self.scr.lines():
             if label + ":" in line:
-                col = 14 if label == "Graphics" else 31
+                col = {"Graphics": 14, "Colours": 13}.get(label, 31)
                 self.assertEqual(line[col - 1], " ", line)
                 return line[col:]
         self.fail(f"no {label!r} on the screen:\n{self.scr.text()}")
@@ -410,6 +411,33 @@ class TestPage(unittest.TestCase):
                 self.assertEqual(bool(pokes_of(sim)[launcher.opt_addr("u4")] & patches.BALLOON),
                                  balloon == "off")
 
+    def test_ultima_ii_colours_are_a_poke(self):
+        """C on U2's page: "Colours: C64", C makes it "Apple II" (the same
+        bit as U4's graphics, its own key and words), and the launch pokes
+        u2pal.s' pal_on in SUBS with $80, never the options byte; without C
+        (G does nothing here) no poke of it.  U4's G still says "Graphics"."""
+        from ultima.launcher import patches
+        import re
+        sym = {m.group(1): int(m.group(2), 16) for m in re.finditer(
+            r"(\w+)\s*=\s*\$([0-9a-fA-F]+)", Path(os.path.join(paths.BUILD, "u2pal.sym")).read_text())}
+
+        def pokes_of(sim):
+            p = sim.mpu.x | sim.mpu.y << 8
+            return {sim.mem[p + 1 + 3 * i] | sim.mem[p + 2 + 3 * i] << 8: sim.mem[p + 3 + 3 * i]
+                    for i in range(sim.mem[p])}
+        for keys, apple in (([ord("C"), KEY_L], True), ([KEY_L], False), ([ord("C"), ord("C"), KEY_L], False),
+                            ([ord("G"), KEY_L], False)):
+            with self.subTest(keys=keys):
+                sim, cart, text = self.run_page(bytearray(self.fresh), "u2", keys)
+                self.assertEqual(self.option("Colours"), "Apple II" if apple else "C64")
+                self.assertNotIn("Graphics", self.scr.text())
+                pokes = pokes_of(sim)
+                self.assertEqual(pokes.get(sym["pal_on"]), 0x80 if apple else None, "pal_on")
+                self.assertFalse(pokes[launcher.opt_addr("u2")] & patches.TILES)
+        sim, cart, text = self.run_page(bytearray(self.fresh), "u4", [KEY_B])
+        self.assertIn("Graphics", self.scr.text())
+        self.assertNotIn("Colours", self.scr.text())
+
     def test_ultima_i_options(self):
         """U1's page: S ("NPCs can steal items: off") is bit 7 of the
         driver's options byte, X ("Locate, teleport, vehicle: on") a poke of
@@ -521,6 +549,22 @@ class TestPage(unittest.TestCase):
                 self.assertEqual(self.option(label), value)
                 changed = [i for i, (a, b) in enumerate(zip(before, self.scr.lines())) if a != b]
                 self.assertEqual(len(changed), 1, changed)
+
+    def test_u2_says_which_maps(self):
+        """U2's page says which maps the build had, after the saved game:
+        the PC version's files (ultima/disks/pc.py) or side A's.  No other
+        game's page has the line."""
+        from ultima.disks import pc
+        want = "Maps: PC-enhanced" if pc.load() else "Maps: Original C64"
+        for g in SAVING:
+            with self.subTest(game=g):
+                _sim, _cart, text = self.run_page(bytearray(self.fresh), g, [KEY_B])
+                body = text.split("<CLR>")[-1].split("\n\n")[1]
+                lines = [line.strip() for line in body.split("\n") if line.strip()]
+                if g == "u2":
+                    self.assertEqual(lines, ["No saved game", want])
+                else:
+                    self.assertFalse([line for line in lines if line.startswith("Maps:")], lines)
 
     def test_a_fresh_cart_has_no_saved_games(self):
         for g in SAVING:

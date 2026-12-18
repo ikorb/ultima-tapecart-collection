@@ -163,8 +163,9 @@ k_rs:   jmp ask_reset
         bne +                   ; tiles, which Akalabeth does not have
         lda #CAP_ITEMS
         jmp toggle
-+       cmp #"G"
-        bne +
++       ldx gid                 ; the tiles bit's key is the game's own (U4's G
+        cmp ot_key,x            ; for its graphics, Ultima II's C for its
+        bne +                   ; colours)
         lda #CAP_TILES
         jmp toggle
 +       cmp #"A"
@@ -609,6 +610,15 @@ draw:
         beq +
         jsr pr
         !pet "   No saved game",13,0
++       lda gid                 ; Ultima II: which maps the build had
+        cmp #G_U2               ; (the PC version's files or not: U2_PC,
+        bne +                   ; from its build)
+        jsr pr
+!if U2_PC {
+        !pet "   Maps: PC-enhanced",13,0
+} else {
+        !pet "   Maps: Original C64",13,0
+}
 +       lda gid                 ; Ultima VI: the REU, if there is one
         cmp #G_U6               ; (page_reu.s, after the menu)
         bne +
@@ -723,8 +733,15 @@ o_value:
         tya
         tax
         ldy oi
-        lda o_col,y
-        tay
+        cpy #O_TILES            ; Ultima II's "Colours:" is a letter shorter
+        bne +                   ; than U4's "Graphics:"
+        lda gid
+        cmp #G_U2
+        bne +
+        lda #13
+        bne ++
++       lda o_col,y
+++      tay
         clc
         jsr PLOT
         ldx oi
@@ -743,12 +760,24 @@ o_value:
         !pet "on ",0
         rts
 +++     tax
+        lda gid                 ; Ultima II's G: its colours (u2pal.s)
+        cmp #G_U2
+        beq ++
+        txa
         bne +
         jsr pr
         !pet "original  ",0
         rts
 +       jsr pr
         !pet "Remastered",0
+        rts
+++      txa
+        bne +
+        jsr pr
+        !pet "C64     ",0
+        rts
++       jsr pr
+        !pet "Apple II",0
         rts
 
 ;;; print the string at A/Y (lo/hi), to its zero
@@ -802,9 +831,11 @@ o7_lo:  !byte <o_s, 0, <o_v, <o_w, 0, 0, <o_h
 o7_hi:  !byte >o_s, 0, >o_v, >o_w, 0, 0, >o_h
 o7_key: !byte "S", 0, "V", "W", 0, 0, "H"       ; (getkey never gives 0)
 oi_key: !byte "M", "M", "M", "M", "M", "M", "G" ; the items bit's
-ow_lo:  !byte 0, 0, 0, 0, 0, 0, <ow_u0          ; a game's own words
-ow_hi:  !byte 0, 0, 0, 0, 0, 0, >ow_u0
+ot_key: !byte "G", "G", "C", "G", "G", "G", "G" ; the tiles bit's
+ow_lo:  !byte 0, 0, <ow_u2, 0, 0, 0, <ow_u0      ; a game's own words
+ow_hi:  !byte 0, 0, >ow_u2, 0, 0, 0, >ow_u0
 ow_u0:  !word 0, 0, 0, o_m0, o_a0, 0, 0, 0      ; Akalabeth's G and A
+ow_u2:  !word 0, 0, 0, 0, 0, 0, 0, o_c2         ; Ultima II's C
 o_f:    !pet " ",WHITE,"F",GREY,"  Food used while walking:",0
 o_p:    !pet " ",WHITE,"P",GREY,"  Turn passes when idle:",0
 o_u:    !pet " ",WHITE,"U",GREY,"  Torches used up when lit:",0
@@ -821,6 +852,7 @@ o_x1:   !pet " ",WHITE,"X",GREY,"  Locate, teleport, vehicle:",0
 o_x4:   !pet " ",WHITE,"X",GREY,"  Teleport, transport, win:",0
 o_x5:   !pet " ",WHITE,"X",GREY,"  F7 teleport, B vehicle:",0
 o_g:    !pet " ",WHITE,"G",GREY,"  Graphics:",0
+o_c2:   !pet " ",WHITE,"C",GREY,"  Colours:",0
 o_row:  !fill O_COUNT, 0
 oi:     !byte 0
 brow:   !byte 0

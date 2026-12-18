@@ -78,6 +78,8 @@ from other projects, under their own licenses ([NOTICE.md](NOTICE.md)):
 - bug fixes found by Sean Gugler's
   [continuation of Ultima IV Remastered](https://github.com/sean-gugler/u4remastered),
   reimplemented;
+- bug fixes found by Aleksi Eeben for "Ultima II Grand" and his VIC 20 Ultima II,
+  reimplemented;
 - EasyFlash's [EAPI](https://gitlab.com/easyflash/eapi) for the EasyFlash build (zlib
   license);
 - features ported from the fan version Ultima III Gold (MagerValp), whose disk you

@@ -102,10 +102,11 @@ Questions appear below the commands. A (Y/N) question takes only Y or N (RUN/STO
 | M | Magic and items used up (off: spells need no reagents or MP, keys don't break, gems aren't used up) | III, IV, V |
 | A | Attacks can't be avoided (off: "AVOID?" is asked when a monster attacks). Akalabeth: Attacks can miss (off: you always hit, and always kill) | Akalabeth, III, IV |
 | W | Balloon drifts with wind (off: you steer it) | IV |
-| V | Counts wrap past 99/9999 (off: gold, experience and food stop at 9999, attributes, weapons, armour, spells and items at 99, instead of starting again at 0) | II |
+| V | Counts wrap past 99/9999 (off: gold, experience and food stop at 9999, attributes, weapons, armour, spells and items at 99, instead of starting again at 0; and the shops' prices no longer shoot up when intelligence and charisma are both high) | II |
 | S | NPCs can steal items (off: the bard, the jester and the dungeons' thieves take nothing) | I |
 | H | Monsters can hurt you (off: they do no damage) | Akalabeth |
 | X | Ultima I: F1 shows the position, F7 teleports (a land and X, Y), B brings a horse, cart, raft, frigate or aircar. Ultima II: F1 shows the position, F7 teleports (X, Y), B brings a horse, frigate or plane. Ultima III: Ultima III Gold's trainer keys (B mounts, F7 teleports, X wins a fight, O AMBROSIA). Ultima IV: T teleports, B brings a transport, X wins a fight. Ultima V: F7 teleports, B brings a horse, carpet, ship or skiff. | I, II, III, IV, V |
+| C | Ultima II: Colours, C64 or Apple II (black backgrounds and the Apple II's few hues) | II |
 | G | Ultima IV: Graphics, original or Remastered (Ultima IV Remastered's tiles and character creation pictures). Akalabeth: Gold spent when buying (off: the shops take no gold) | Akalabeth, IV |
 
 All options are off (the game as it was) on a new cart. Ultima VI has no options. The

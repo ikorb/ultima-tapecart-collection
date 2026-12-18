@@ -41,6 +41,10 @@ Used at build time, unmodified, each with its own license file:
   them: the bugs it found in the original, fixed on the cart as patches of your disks'
   bytes ([docs/changes/u4.md](docs/changes/u4.md)). None of its code is in this
   repository or used by the build.
+- **Ultima II Grand** and the VIC 20 port of Ultima II by Aleksi Eeben (2025): the bugs
+  in the original that its notes list, two of them fixed on the cart and one fixed by an
+  option ([docs/changes/u2.md](docs/changes/u2.md)). None of its code or data is in this
+  repository or used by the build.
 - **Ultima V Remastered** by Drunella (Apache 2.0) -- its save editor and its map tools --
   and Marc Winterrowd's "Ultima 5 File Formats (C64 version)" (2004), which it carries:
   sources of the save editor's field layout for Ultima V and of `make maps`' Ultima V

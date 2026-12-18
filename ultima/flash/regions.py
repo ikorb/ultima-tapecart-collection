@@ -55,8 +55,9 @@ DATA = [
     # game   data              what it holds
     ("u1",    57 * K + 512),   # 56.8 KiB, crunched
     ("u3",    67 * K + 512),   # 67.0 KiB, crunched
-    ("u2",    68 * K),         # 67.3 KiB, crunched, and the raw save seeds
-                               # (u2log.py)
+    ("u2",    67 * K + 512),   # 67.0 KiB, crunched, and the raw save seeds
+                               # (u2log.py), with the PC's planet files
+                               # (ultima/disks/pc.py)
     ("u4",   288 * K + 768),   # 288.2 KiB: distinct pages, zx02, + block maps
                                # -- a fifth for the Remastered tile set and
                                # creation (ultima/games/u4/tileset.py)

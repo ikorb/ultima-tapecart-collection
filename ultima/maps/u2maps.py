@@ -50,6 +50,7 @@ from ultima.disks.d64 import D64
 from ultima.maps.mapkit import Canvas, label, mark_places, rgb, with_legend, wrap, write_places
 
 from ultima.dialogue import u2talk
+from ultima.games.u2 import build as u2build
 from ultima import paths
 
 DISKS = {"galactic": "u2a", "player": "u2b"}
@@ -176,6 +177,7 @@ def main():
     ap.add_argument("--out", default=os.path.join(paths.BUILD, "maps", "u2"))
     a = ap.parse_args()
     disks = {k: D64(paths.disk(v)) for k, v in DISKS.items()}
+    disks["galactic"] = u2build.side_a()          # with the PC's planet files, as the cart
     a_disk = disks["galactic"]
     subs = a_disk.payload("SUBS")[0]
     ultima = a_disk.file("ULTIMA")[0][2:]

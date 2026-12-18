@@ -62,6 +62,7 @@ SUBS_STRLEN  = $4c05            ; $0E <- length of the name
 SUBS_RETURN  = $4c1c            ; A = trailing parameter bytes; returns
 SUBS_RASTER  = $4c32            ; restore the raster split
 SUBS_MOMENT  = $4c47            ; "ONE MOMENT PLEASE!"
+PAL_GO       = $4b1c            ; u2pal.s, in SUBS' dead load/save code
 
 NAMEPTR = $2b                   ; SUBS' own pointer to the inline parameters
 NAMELEN = $0e                   ; SUBS' own name length
@@ -417,6 +418,7 @@ lg_01:  !byte 0
 ;;; INTRO hands over to ULTIMA here instead of at $5000 (build.py): the
 ;;; launcher's options go in first, now that ULTIMA is loaded.
 u2_go:  jsr pt_apply
+        jsr PAL_GO              ; the launcher's C: Apple II colours (u2pal.s)
         jmp $5000
 !source "patch.s"
 pt_opts: !byte 0                ; the launcher pokes it: patches.py's bits
@@ -428,6 +430,7 @@ pw_on:   !byte 0                ; the launcher's X: $80 = on (a launch poke);
                                 ; its code is in SUBS (u2powers.s)
 !source "u2clamp.s"             ; counts stop at 99 and 9999, the launcher's V
 !source "u2step.s"              ; the footstep from the raster IRQ
+!source "u2fix.s"               ; the game's own bugs, fixed
 
 u2_end:
 !if u2_end > $c000 {

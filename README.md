@@ -12,7 +12,7 @@ from the original disks.
 
 ## AI Disclosure
 
-This README is the only human-written file in the repositor. Everything
+This README is the only human-written file in the repository. Everything
 else has been AI-generated using Claude Opus 5.0/5.5.
 
 Originally I planned to use Claude Opus only to reverse-engineer the games
@@ -28,6 +28,15 @@ As far as I am aware, the Ultima64 and C64U boards at the time of release
 do not have a fully C64-compatible tape port, so a tapecart will not work
 on these clones. I have only tested this with a real C64 and C128 and only
 on PAL machines.
+
+## Changelog
+
+- Version 1.0: Initial release
+- Version 1.1:
+  - Ultima II: integrated fixes from Ultima II Grand
+  - Ultima V:
+    - fixed garbled top line in game if Journey Onward was attempted without a character
+    - fixed crash-on-reset in C128 version
 
 ## Features
 
@@ -133,6 +142,37 @@ later Origin version. The exact differences have not been investigated, but they
 are significant enough that the tapecart collection can only be built from the
 Origin version.
 
+For this game, Aleksi Eeben has done an incredible job of analyzing and fixing
+the original game and even [ported it to the VIC 20](https://vic20ultima2.wordpress.com/).
+This collection incorporates some of the fixes from the C64 version of it
+called Ultima II Grand, available on the same page.
+
+#### Restoring corrupted/missing data
+
+Unfortunately both of the original C64 releases share a common problem:
+Some of the maps are corrupted. In towns this results in the bottom four rows
+showing as a duplicate of the four rows just above, removing some town name
+signs and walls and in affected dungeons the last level is identical to the one
+just before. In addition to the corruption, the C64 version of Ultima II also
+has some major changes on Pluto, among them the removal of the entire town of
+Tommersville.
+
+All of these changes can optionally be reverted by using data from the PC
+version of Ultima II. If you prefer to play the C64-version maps instead,
+just omit the PC data files when building the cartridge image. The launcher
+page of the game has a note showing if your build is PC-enhanced or original C64.
+
+Nowadays the easiest way to obtain a legal copy of Ultima II is probably to
+buy it on GOG or Steam. The version on the Ultima Collection CD is unfortunately
+not sufficient because it is incomplete. Copying the files from the original
+PC disk version should work in theory, but be aware that the disks have files
+on them that share the same name but contain different data, so you can't just
+copy all disks into the same directory.
+
+(side note: There is no option to import the maps from Ultima II Grand instead
+because that would have required incorporating its decompression code, but
+the patched game does not specify a license for it.)
+
 #### Save Game Notes
 
 Ultima II does not change its world data in an irreversible way, but touches
@@ -148,9 +188,21 @@ still be intact.
 
 #### Bug Fixes
 
-The game has received one permanent and one optional bug fix. The permanent
-one is locking the CBM+Shift key combination which would temporarily garble
-the screen in the original. The optional fix is the V cheat documented below.
+The game has received multiple permanent and one optional bug fix. The optional
+fix is the V cheat documented below. Most of the permanent fixes are adopted
+fromo Aleksi Eeben's Ultima II Grand:
+
+- The CBM+Shift key combination is locked, so the screen does not get garbled
+    temporarily if you hit it.
+- The first NPC of a town is no longer unresponsive and unkillable.
+- Player actions properly wrap at the edge of the world.
+- Boarding a pirate vessel does not leave a duplicate anymore.
+- You do not get stranded in the ocean anymore when you die after launching
+  a rocket ship from a town.
+- Dungeon walls now work the same no matter if you have a light with you or not.
+- Monsters in dungeons are no longer drawn as random pixels if they are further away.
+- The text window raster split is aligned with the text instead of being off one pixel.
+- Optionally at build time: Corrupted and removed maps restored, see above.
 
 #### Improvements
 
@@ -158,6 +210,11 @@ Improving the performance of Ultima II was very simple: The original version nee
 about 220ms per step, 128ms of which are just a busy loop for the click sound.
 It has been moved into an interrupt instead and walking through the world of the
 game now feels really snappy.
+
+You can also switch the color scheme to one that is more in line with the other
+games (similar to the "PALETTE" yell in Ultima II Grand) with the **C** key
+in the launcher. This is just a visual change, saved games can be loaded no
+matter which mode is selected.
 
 #### Cheats
 
@@ -310,8 +367,8 @@ Ultima IV Remastered:
 - incorrect state when staying at an inn with an asleep character
 - healer in Serpent's Hold can now talk
 - completing the skull quest increases the virtues instead of random bytes in memory
-- last piece of gold raises sacrifice, as per the shrine's advice
-- getting healed as a shop uses the spellcasting visual effect
+- last piece of gold raises sacrifice as the shrine advises
+- getting healed at a shop uses the spellcasting visual effect
 - reagent cooldown timer should not reset when finding non-reagent items
 - ladders in the dungeon Wrong are now symmetric between levels
 - dialogue fix for Katrina
@@ -455,7 +512,7 @@ on the tapecart.
 
 If you have flashed a tapecart with the 1.0 release, not yet played Ultima 5,
 try to Journey Onward from the main menu without a character, create one and
-then Journay Onward into the game, the top line of the screen will be a bit
+then Journey Onward into the game, the top line of the screen will be a bit
 garbled. This is a bug inherited from the original game and can be avoided by
 not trying to Journey Onward with no character or restarting afterwards.
 If you fully flashed your tapecart with a 1.1 or later release, you won't hit
@@ -681,6 +738,17 @@ For Ultima VI this may require both an image with a saved game as well as a pris
 If you want to read the AI version of this section instead which may include
 additional details, see [disks/README.md](disks/README.md).
 
+### Ultima II PC data
+
+To restore the corrupted maps of Ultima II data from the PC version is required.
+Like the disk images for the actual games the build scripts locate them using
+content hashes, so the file names do not matter as long as the data is located
+somewhere within the `disks` subdirectory. You need a subset of the `MAP*`,
+`MON*` and `TLK*` files from the PC version - just copy all of them and let the
+scripts figure it out. If some of the files are missing, e.g. because you tried
+to source them from the Ultima Collection CD the build scripts will create a
+cartridge using only the C64 data.
+
 ### Building
 
 When `make disks` reports that all games are complete ("7 of 7 games complete"),
@@ -732,6 +800,8 @@ particular order:
     - The C64 conversion is by Andrea Schincaglia, Antonello Molella and David Vigh.
     - The included version of it is the compiled and trained release by Genesis Project.
 - Ultima I-VI are copyrighted by Origin Systems
+- [Ultima II Grand](https://vic20ultima2.wordpress.com/) is a fan-made improved version by Aleksi Eeben, this project
+    incorporates some of its changes
 - Ultima III Gold is a fan-made improved version by MagerValp, this project
     incorporates some of its changes and was inspired by it to add vehicle,
     teleport and torch consumption cheats to most of the games.

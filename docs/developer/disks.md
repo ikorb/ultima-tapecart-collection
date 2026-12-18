@@ -167,6 +167,24 @@ a damaged dump would get the same words.
 
 `.nib` is not read.
 
+### Ultima II for the PC: `ultima/disks/pc.py`
+
+An optional input: 15 files of the PC version (Steam's or GOG's release), from which the
+Ultima II build repairs side A's planets ([u2.md](u2.md), "The planets from the PC
+version"). They are not disks and not in the manifest: `pc.UNITS` pins each by the hash
+of the bytes the build uses (a map's first 4096, a `MON` or `TLK` file's first 256; the
+PC's files of 4224 and 384 bytes carry 128 bytes of padding), and `pc.gather` hashes
+every file of up to 4224 bytes under the scan's paths, and the members of zips (nested
+once). A `TLK` file is matched and kept in the C64's form, upper case with bit 7
+(Steam's and GOG's are in mixed case; the CD's are the C64's).
+
+All or nothing: `pc.write` puts the 15 into `build/disks/u2pc/` when every one is found,
+and removes the directory otherwise; `pc.load()` gives the build all of them or `None`
+(and stops the build if a stand-in no longer matches its pin). The scan reports them
+under Ultima II, but they never make the scan incomplete. The Ultima Collection CD lacks
+the planets' copies of the four names the PC's two original disks shared (`MAPG15`, `32`,
+`41`, `45`, `pc.CD_LACKS`); the report says so.
+
 ### Ultima III Gold: `ultima/games/u3/goldunpack.py`
 
 Ultima III Gold's disk is packed, and is unpacked on the host without VICE or the
@@ -243,6 +261,10 @@ scans in under a second, every game complete (U4's disk D through its fixup), an
 A `.g64` written by VICE's `c1541` reads back identical to its `.d64`, all 683 sectors.
 
 ## Tests
+
+`tests/test_u2_pc.py`: the PC files found by content, loose or zipped, padded or not, a
+`TLK` file in either case; all or nothing (the CD's set); a changed stand-in stops the
+build (skipped without the PC files).
 
 `tests/test_release.py`: the games' sector ranges and files, raw files staying raw, a file
 round trip, the seed rules, the fixup and the resets holding on the reference, a new U6

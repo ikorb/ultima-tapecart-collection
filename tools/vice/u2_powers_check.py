@@ -106,11 +106,16 @@ def main():
         v.run(1.0)
         v.shot("build/u2_powers_1.png")
         # F1: "POSITION X-10 Y-20", and no turn: the prompt ($50E7) comes
-        # before the command's end ($52C0, the monsters' turn)
+        # before the command's end ($52C0, the monsters' turn).  The key
+        # goes in at the poll ($512C), which reads it next: sent at any other
+        # time, an idle pass in flight can end its turn ($5151) first
         for _ in range(100):
             if not v.mem(0x38, 0x38)[0] & 0x80:
                 break
             v.run(0.1)
+        v.cmd(f"break {POLL:04x}", wait=0.2)
+        wait_stop(v, 15)
+        v.cmd("delete", wait=0.2)
         v.cmd("break 52c0", wait=0.2)
         v.cmd("break 50e7", wait=0.2)
         v.poke(0x38, bytes([0x85]))
